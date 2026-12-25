@@ -1,0 +1,60 @@
+# Web, worker and MongoDB (single-node replica set: transactions need one).
+#   cp .env.example .env   # fill in APP_URL, ENCRYPTION_KEYS, SMTP, S3 ...
+#   docker compose up -d --build
+#   docker compose run --rm web npm run seed:admin -- --email you@example.com
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Initiates the replica set on first start, then reports healthy.
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    image: automation-panel:latest
+    command: ["npm", "run", "db:migrate"]
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/automation?replicaSet=rs0
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    image: automation-panel:latest
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/automation?replicaSet=rs0
+      SERVICE_NAME: web
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    image: automation-panel:latest
+    command: ["npm", "run", "worker"]
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/automation?replicaSet=rs0
+      WORKER_CONCURRENCY: "2"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Lets running jobs finish (the worker stops claiming on SIGTERM).
+    stop_grace_period: 40s
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

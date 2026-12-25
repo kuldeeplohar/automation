@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. One accent colour (teal), neutral greys, semantic colours for
+ * status only. All component colours come from these variables so light and
+ * dark themes stay in step. Contrast pairs meet WCAG 2.2 AA.
+ */
+:root {
+  --background: oklch(0.985 0.002 247);
+  --foreground: oklch(0.21 0.02 255);
+  --surface: oklch(1 0 0);
+  --surface-muted: oklch(0.965 0.004 247);
+  --muted-foreground: oklch(0.47 0.02 255);
+  --border: oklch(0.91 0.006 247);
+  --input: oklch(0.86 0.01 247);
+  --ring: oklch(0.52 0.1 190);
+
+  --accent: oklch(0.47 0.09 190);
+  --accent-hover: oklch(0.42 0.085 190);
+  --accent-foreground: oklch(0.99 0 0);
+  --accent-soft: oklch(0.95 0.025 190);
+  --accent-soft-foreground: oklch(0.36 0.07 190);
+
+  --danger: oklch(0.52 0.19 27);
+  --danger-soft: oklch(0.96 0.02 27);
+  --danger-soft-foreground: oklch(0.42 0.15 27);
+  --warning-soft: oklch(0.96 0.04 85);
+  --warning-soft-foreground: oklch(0.42 0.09 70);
+  --success-soft: oklch(0.95 0.04 155);
+  --success-soft-foreground: oklch(0.38 0.09 155);
+
+  --radius: 0.5rem;
+  --sidebar-width: 15rem;
+  --sidebar-collapsed: 4.5rem;
+  --bottom-nav-height: 4rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: oklch(0.17 0.01 255);
+  --foreground: oklch(0.95 0.005 247);
+  --surface: oklch(0.205 0.012 255);
+  --surface-muted: oklch(0.24 0.012 255);
+  --muted-foreground: oklch(0.72 0.015 255);
+  --border: oklch(0.3 0.012 255);
+  --input: oklch(0.38 0.012 255);
+  --ring: oklch(0.72 0.1 190);
+
+  --accent: oklch(0.72 0.1 190);
+  --accent-hover: oklch(0.78 0.09 190);
+  --accent-foreground: oklch(0.18 0.02 220);
+  --accent-soft: oklch(0.28 0.04 190);
+  --accent-soft-foreground: oklch(0.86 0.06 190);
+
+  --danger: oklch(0.68 0.17 25);
+  --danger-soft: oklch(0.28 0.06 25);
+  --danger-soft-foreground: oklch(0.88 0.06 25);
+  --warning-soft: oklch(0.3 0.05 80);
+  --warning-soft-foreground: oklch(0.9 0.08 85);
+  --success-soft: oklch(0.28 0.05 155);
+  --success-soft-foreground: oklch(0.88 0.07 155);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --radius-md: var(--radius);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Focused or scrolled-to elements never hide behind the sticky header or the phone bottom nav (WCAG 2.4.11). */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 1rem);
+  }
+  @media (min-width: 48rem) {
+    html {
+      scroll-padding-bottom: 1rem;
+    }
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
